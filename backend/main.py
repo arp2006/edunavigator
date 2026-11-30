@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-FRONTEND = os.getenv("FRONTEND")
+FRONTEND = os.getenv("FRONTEND", "http://localhost:5173")
 
 Base.metadata.create_all(bind=engine)
 
