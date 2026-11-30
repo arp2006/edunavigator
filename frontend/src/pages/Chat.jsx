@@ -34,8 +34,6 @@ export default function Chat() {
 
     async function loadHistory() {
       try {
-        console.log("Loading history for:", profileId);
-
         const res = await api.get(`/chat/history/${profileId}`);
         const history = res.data?.history || [];
 
@@ -62,8 +60,6 @@ export default function Chat() {
 
     async function loadRecommendations() {
       try {
-        console.log("Loading recs for:", profileId);
-
         const res = await api.get(`/recommend/${profileId}`);
         const data = res.data;
 
@@ -72,8 +68,6 @@ export default function Chat() {
         if (Array.isArray(data)) recs = data;
         else if (Array.isArray(data?.recommendations))
           recs = data.recommendations;
-
-        console.log("Initial recs:", recs);
 
         setRecommendations(recs);
       } catch (err) {
@@ -107,28 +101,19 @@ export default function Chat() {
     setMessages((prev) => [...prev, { role: "user", text: trimmed }]);
 
     try {
-      console.log("Sending message:", trimmed);
-      console.log("Using profileId:", profileId);
-
-      const res = await api.post("/chat", {
+      const res = await api.post("/chat/", {
         message: trimmed,
-        profile_id: profileId, // ✅ FIXED
+        profile_id: profileId,
       });
-
-      console.log("CHAT RESPONSE:", res.data);
 
       const reply = res?.data?.reply || "No response from server.";
       const raw = res?.data?.updated_recommendations;
 
-      // ✅ STRICT VALIDATION
       let recs = [];
-
       if (Array.isArray(raw)) {
         recs = raw;
       } else if (Array.isArray(raw?.recommendations)) {
         recs = raw.recommendations;
-      } else {
-        console.error("Invalid recommendations format:", raw);
       }
 
       if (recs.length > 0) {
@@ -222,9 +207,6 @@ export default function Chat() {
             </button>
           </div>
 
-          <div className="muted small">
-            Profile ID: {profileId || "Missing"}
-          </div>
         </div>
 
         {/* RIGHT */}
